@@ -1,60 +1,144 @@
-class Mentor:
+class Reviewer:
     def __init__(self, name, surname):
         self.name = name
         self.surname = surname
-        self.courses_attached = []
 
-class Lecturer(Mentor):
+    def __str__(self):
+        return f"Имя: {self.name}\nФамилия: {self.surname}"
+
+
+
+class Lecturer:
     def __init__(self, name, surname):
-        super().__init__(name, surname)
-        self.grades = {}
+        self.name = name
+        self.surname = surname
+        self.grades = []  # список оценок за лекции
 
-class Reviewer(Mentor):
-    def __init__(self, name, surname):
-        super().__init__(name, surname)
+    def get_average_grade(self):
+        if not self.grades:
+            return 0
+        return sum(self.grades) / len(self.grades)
 
-    def rate_homework(self, student, course, grade):
-        if isinstance(student, Student) and course in self.courses_attached and course in student.courses_in_progress:
-            if course in student.grades:
-                student.grades[course] += [grade]
-            else:
-                student.grades[course] = [grade]
-        else:
-            return 'Ошибка'
+    def __str__(self):
+        avg_grade = self.get_average_grade()
+        return (f"Имя: {self.name}\n"
+                f"Фамилия: {self.surname}\n"
+                f"Средняя оценка за лекции: {avg_grade:.1f}")
+
+
 
 class Student:
-    def __init__(self, name, surname, gender):
+    def __init__(self, name, surname):
         self.name = name
         self.surname = surname
-        self.gender = gender
-        self.finished_courses = []
         self.courses_in_progress = []
-        self.grades = {}
+        self.finished_courses = []
+        self.homework_grades = []  # оценки за домашние задания
 
-    def rate_lecture(self, lecturer, course, grade):
-        if isinstance(lecturer, Lecturer) and course in self.courses_in_progress and course in lecturer.courses_attached:
-            if 1 <= grade <= 10:
-                if course in lecturer.grades:
-                    lecturer.grades[course].append(grade)
-                else:
-                    lecturer.grades[course] = [grade]
-                return None
-            else:
-                return 'Оценка должна быть от 1 до 10'
-        else:
-            return 'Ошибка'
+    def get_average_homework_grade(self):
+        if not self.homework_grades:
+            return 0
+        return sum(self.homework_grades) / len(self.homework_grades)
 
-lecturer = Lecturer('Иван', 'Иванов')
-reviewer = Reviewer('Пётр', 'Петров')
-student = Student('Ольга', 'Алёхина', 'Ж')
+    def __str__(self):
+        avg_hw_grade = self.get_average_homework_grade()
+        courses_in_progress_str = ', '.join(self.courses_in_progress) if self.courses_in_progress else 'нет'
+        finished_courses_str = ', '.join(self.finished_courses) if self.finished_courses else 'нет'
 
-student.courses_in_progress += ['Python', 'Java']
-lecturer.courses_attached += ['Python', 'C++']
-reviewer.courses_attached += ['Python', 'C++']
+        return (f"Имя: {self.name}\n"
+                f"Фамилия: {self.surname}\n"
+                f"Средняя оценка за домашние задания: {avg_hw_grade:.1f}\n"
+                f"Курсы в процессе изучения: {courses_in_progress_str}\n"
+                f"Завершенные курсы: {finished_courses_str}")
 
-print(student.rate_lecture(lecturer, 'Python', 7))   # None
-print(student.rate_lecture(lecturer, 'Java', 8))     # Ошибка
-print(student.rate_lecture(lecturer, 'C++', 8))    # Ошибка
-print(student.rate_lecture(reviewer, 'Python', 6))  # Ошибка
-print(lecturer.grades)  # {'Python': [7]}
+class Lecturer(Lecturer):  # наследуем от ранее определённого класса
+    def __lt__(self, other):
+        if isinstance(other, Lecturer):
+            return self.get_average_grade() < other.get_average_grade()
+        return NotImplemented
 
+    def __le__(self, other):
+        if isinstance(other, Lecturer):
+            return self.get_average_grade() <= other.get_average_grade()
+        return NotImplemented
+
+    def __eq__(self, other):
+        if isinstance(other, Lecturer):
+            return self.get_average_grade() == other.get_average_grade()
+        return NotImplemented
+
+    def __ne__(self, other):
+        if isinstance(other, Lecturer):
+            return self.get_average_grade() != other.get_average_grade()
+        return NotImplemented
+
+    def __gt__(self, other):
+        if isinstance(other, Lecturer):
+            return self.get_average_grade() > other.get_average_grade()
+        return NotImplemented
+
+    def __ge__(self, other):
+        if isinstance(other, Lecturer):
+            return self.get_average_grade() >= other.get_average_grade()
+        return NotImplemented
+
+
+
+class Student(Student):  # аналогично наследуем
+    def __lt__(self, other):
+        if isinstance(other, Student):
+            return self.get_average_homework_grade() < other.get_average_homework_grade()
+        return NotImplemented
+
+    def __le__(self, other):
+        if isinstance(other, Student):
+            return self.get_average_homework_grade() <= other.get_average_homework_grade()
+        return NotImplemented
+
+    def __eq__(self, other):
+        if isinstance(other, Student):
+            return self.get_average_homework_grade() == other.get_average_homework_grade()
+        return NotImplemented
+
+    def __ne__(self, other):
+        if isinstance(other, Student):
+            return self.get_average_homework_grade() != other.get_average_homework_grade()
+        return NotImplemented
+
+    def __gt__(self, other):
+        if isinstance(other, Student):
+            return self.get_average_homework_grade() > other.get_average_homework_grade()
+        return NotImplemented
+
+    def __ge__(self, other):
+        if isinstance(other, Student):
+            return self.get_average_homework_grade() >= other.get_average_homework_grade()
+        return NotImplemented
+
+# Создаём объекты
+reviewer = Reviewer("Some", "Buddy")
+lecturer1 = Lecturer("Some", "Buddy")
+lecturer2 = Lecturer("John", "Doe")
+student1 = Student("Ruoy", "Eman")
+student2 = Student("Alice", "Smith")
+
+# Заполняем данные
+lecturer1.grades = [9, 10, 10]  # средняя 9.7
+lecturer2.grades = [8, 9, 9]     # средняя 8.7
+
+student1.homework_grades = [10, 9, 10]  # средняя 9.7
+student1.courses_in_progress = ["Python", "Git"]
+student1.finished_courses = ["Введение в программирование"]
+
+student2.homework_grades = [8, 8, 9]  # средняя 8.3
+
+# Проверяем вывод
+print(reviewer)
+print("\n" + str(lecturer1))
+print("\n" + str(lecturer2))
+print("\n" + str(student1))
+print("\n" + str(student2))
+
+# Проверяем сравнение
+print(f"\nLecturer1 > Lecturer2: {lecturer1 > lecturer2}")
+print(f"Student1 > Student2: {student1 > student2}")
